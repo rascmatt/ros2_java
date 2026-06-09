@@ -26,6 +26,18 @@ endif()
 include(UseJava)
 include(JavaExtra)
 
+# ROS 2 Jazzy no longer provides this old rosidl_cmake helper implicitly.
+# Keep the same conversion used by rcljava_common's JNIUtils.java so native
+# library names match the names Java tries to load at runtime.
+if(NOT COMMAND string_camel_case_to_lower_case_underscore)
+  function(string_camel_case_to_lower_case_underscore input output_var)
+    string(REGEX REPLACE "(.)([A-Z][a-z]+)" "\\1_\\2" value "${input}")
+    string(REGEX REPLACE "([a-z0-9])([A-Z])" "\\1_\\2" value "${value}")
+    string(TOLOWER "${value}" value)
+    set(${output_var} "${value}" PARENT_SCOPE)
+  endfunction()
+endif()
+
 # Default to C++14
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 14)
@@ -35,7 +47,7 @@ if(NOT WIN32)
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-set(CMAKE_JAVA_COMPILE_FLAGS "-source" "1.6" "-target" "1.6")
+set(CMAKE_JAVA_COMPILE_FLAGS "-source" "8" "-target" "8")
 
 include_directories(include)
 
